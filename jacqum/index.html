@@ -1,1 +1,419 @@
-hola
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Indie+Flower&family=Amatic+SC:wght@400;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap');
+
+:root {
+    --dark: #100d16;
+    --paper: #211923;
+    --wine: #702c48;
+    --pink: #d58ca9;
+    --muted: #b9a7b5;
+    --white: #eee5ed;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+    padding: 35px 15px;
+    background:
+        radial-gradient(ellipse at 50% 30%, #372033 0%, transparent 55%),
+        linear-gradient(135deg, #0b0910, #1b1220 55%, #100d16);
+    font-family: 'Indie Flower', cursive;
+    color: var(--white);
+}
+
+/* Decoración de fondo */
+
+body::before {
+    content: "✦  ♡  ✧  ⋆  ♡  ✦";
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(25px, 6vw, 65px);
+    letter-spacing: 25px;
+    color: rgba(213,140,169,.08);
+    pointer-events: none;
+}
+
+/* Contenedor */
+
+.card-wrapper {
+    width: min(100%, 340px);
+    height: 460px;
+    position: relative;
+    perspective: 2000px;
+}
+
+/* Carta */
+
+.card {
+    overflow: visible;
+    isolation: isolate;
+    position: absolute;
+    inset: 0;
+    background: var(--paper);
+    color: var(--white);
+    transform-style: preserve-3d;
+    box-shadow:
+        0 20px 60px rgba(0,0,0,.6),
+        inset 0 0 30px rgba(0,0,0,.3);
+    transition: transform 1s ease, box-shadow 1s ease;
+}
+
+/* Apertura en escritorio */
+
+.card-wrapper:hover .card,
+.card-wrapper:focus-within .card,
+.card-wrapper.is-open .card {
+    transform: rotateY(-8deg) rotateX(2deg);
+}
+
+.card-wrapper:hover .imgBox,
+.card-wrapper:focus-within .imgBox,
+.card-wrapper.is-open .imgBox {
+    transform: rotateY(-145deg);
+}
+
+/* Portada */
+
+.imgBox {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    transition: transform 1.1s cubic-bezier(.65,0,.35,1);
+    background:
+        linear-gradient(rgba(13,10,18,.3),rgba(13,10,18,.8)),
+        linear-gradient(145deg,#57253e,#17111d 70%);
+    border: 1px solid #79445e;
+     z-index: 3;
+    backface-visibility: hidden;
+    transform-origin: left center;
+}
+
+.cover-content {
+    height: 100%;
+    padding: 30px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.cover-content::before {
+    content: "";
+    position: absolute;
+    inset: 12px;
+    border: 1px solid rgba(213,140,169,.4);
+    pointer-events: none;
+}
+
+.cover-content::after {
+    content: "♡";
+    position: absolute;
+    top: 35px;
+    font-size: 35px;
+    color: var(--pink);
+    opacity: .8;
+}
+
+.cover-small {
+    font-family: 'Cormorant Garamond', serif;
+    text-transform: uppercase;
+    letter-spacing: 5px;
+    font-size: 12px;
+    color: var(--pink);
+    margin-bottom: 20px;
+}
+
+.cover-title {
+    font-family: 'Amatic SC', cursive;
+    font-size: clamp(45px, 12vw, 62px);
+    line-height: .95;
+    color: #f1dce7;
+    margin: 0;
+    text-shadow: 3px 3px 12px #000;
+}
+
+.cover-subtitle {
+    margin-top: 20px;
+    color: #c9b0c0;
+    font-size: 17px;
+}
+
+.cover-decoration {
+    margin-top: 35px;
+    color: var(--pink);
+    font-size: 25px;
+    letter-spacing: 12px;
+}
+
+/* Interior */
+
+.bark {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle at 80% 10%,rgba(112,44,72,.2),transparent 40%),
+        var(--paper);
+}
+
+.details {
+    position: absolute;
+    inset: 0;
+
+    padding: 25px 22px 30px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+
+    text-align: center;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    scrollbar-width: thin;
+    scrollbar-color: var(--wine) transparent;
+
+    background:
+        linear-gradient(135deg, rgba(255,255,255,.025), transparent);
+
+    z-index: 1;
+}
+
+/* Espaciado para que el contenido no quede pegado */
+.details h2 {
+    margin-top: 5px;
+    flex-shrink: 0;
+}
+
+.details h3,
+.details p,
+.details .gif {
+    flex-shrink: 0;
+}
+
+.details h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 14px;
+    letter-spacing: 3px;
+    color: #b47a95;
+    text-transform: uppercase;
+    margin: 0 0 20px;
+}
+
+.details p {
+    font-size: 15px;
+    line-height: 1.5;
+    color: #ded0dc;
+    margin: 5px 0;
+}
+
+.details .gif {
+    width: 105px;
+    height: 95px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid #81435f;
+    margin: 10px 0;
+    box-shadow: 0 5px 20px rgba(0,0,0,.4);
+}
+
+.details .signature {
+    width: 100%;
+    text-align: right;
+    color: var(--pink);
+    font-size: 19px;
+    margin-top: 15px;
+}
+
+.details .heart {
+    color: #c46a91;
+    font-size: 20px;
+    margin-top: 5px;
+}
+
+/* Indicador */
+
+.open-hint {
+    position: absolute;
+    bottom: -35px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    color: #b99aaa;
+    font-size: 13px;
+    letter-spacing: 1px;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    50% { opacity: .5; }
+}
+
+/* Responsive */
+
+@media (max-width: 480px) {
+    .card-wrapper {
+        width: min(100%, 310px);
+        height: 440px;
+    }
+
+    .details {
+        padding: 20px 18px;
+    }
+
+    .details h2 {
+        font-size: 34px;
+    }
+
+    .details p {
+        font-size: 14px;
+    }
+
+    .details .gif {
+        width: 90px;
+        height: 80px;
+    }
+
+    /* Evitar hover accidental en móviles */
+    @media (hover: none) {
+        .card-wrapper:hover .imgBox {
+            transform: none;
+        }
+
+        .card-wrapper.is-open .imgBox {
+            transform: rotateY(-145deg);
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+    }
+}
+</style>
+<audio id="birthdayMusic"  preload="auto">
+    <source src="cancion.mp3" type="audio/mpeg">
+    Tu navegador no soporta audio.
+</audio>
+<div class="card-wrapper" id="birthdayCard" tabindex="0"
+     role="button" aria-label="Abrir carta de cumpleaños"
+     aria-expanded="false">
+
+    <div class="card">
+
+        <!-- PORTADA -->
+        <div class="imgBox">
+
+            <div class="cover-content">
+
+                <span class="cover-small">
+                   EDITAR TEXTO HERE, OSEA AQUI PERO EN INGLES
+                </span>
+
+                <h1 class="cover-title">
+                    ¡Feliz<br>cumpleaños!
+                </h1>
+
+                <p class="cover-subtitle">
+                    Para alguien especial ♡
+                </p>
+
+                <div class="cover-decoration">
+                    ✦ ♡ ✦
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- INTERIOR -->
+        <div class="bark"></div>
+
+        <div class="details">
+
+            <h2>Jarvis queteiba adecir?</h2>
+
+
+            <!-- GIF -->
+            <img
+                class="gif"
+                src="https://c.tenor.com/GDMYjwgFzRUAAAAd/tenor.gif"
+                alt="Una pequeña felicitación animada"
+            >
+
+            <p>
+                a si felicitaa la cumpleañera, que quien? komo que quien la Jacqueline, si esa la de aquella vesen la que
+            </p>
+
+            <p>
+               A si como sea, solo queria decirte que eres una persona muy especial y que te deseo lo mejor en tu cumpleaños y siempre. Que tengas un día lleno de alegría, amor y momentos bonitos.
+            </p>
+
+            <p class="signature">
+                ¡Feliz cumpleaños! ♡
+            </p>
+
+            <p class="heart">
+                Con cariño, Yo, osea el que escribio esto, tu no osea... si me di a enteder, verdad? si no, pues ni modo ♥
+            </p>
+
+ 
+
+        </div>
+
+    </div>
+
+    <div class="open-hint">
+        Toca la carta para abrirla ♡
+    </div>
+
+</div>
+
+<script>
+const birthdayCard = document.getElementById('birthdayCard');
+const birthdayMusic = document.getElementById('birthdayMusic');
+
+birthdayMusic.volume = 0.5;
+
+function toggleCard() {
+    const isOpen = birthdayCard.classList.toggle('is-open');
+
+    birthdayCard.setAttribute('aria-expanded', isOpen);
+
+    if (isOpen) {
+        birthdayMusic.play().catch(error => {
+            console.log('No se pudo reproducir la música:', error);
+        });
+    } else {
+        birthdayMusic.pause();
+        birthdayMusic.currentTime = 0;
+    }
+}
+
+birthdayCard.addEventListener('click', toggleCard);
+
+birthdayCard.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        toggleCard();
+    }
+});
+</script>
