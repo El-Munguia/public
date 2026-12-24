@@ -2,266 +2,555 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Experiencia inmersiva</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Una noche especial</title>
 
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
 
-        body {
-            background: #000;
-            overflow: hidden;
-            font-family: Arial, sans-serif;
-        }
+html, body {
+    width: 100%;
+    height: 100%;
+    background: #000;
+    overflow: hidden;
+    font-family: 'Georgia', serif;
+    color: white;
+}
 
-        .cinematic-screen {
-            position: relative;
-            width: 100%;
-            height: 100vh;
-            height: 100dvh;
-            background: #000;
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
+/* PANTALLA PRINCIPAL */
+.cinematic-screen {
+    position: fixed;
+    inset: 0;
+    height: 100vh;
+    height: 100dvh;
+    background: #000;
+    overflow: hidden;
+}
 
-        /* Imagen de fondo */
-        .background-image {
-            position: absolute;
-            inset: -5%;
-            width: 110%;
-            height: 110%;
+/* CONTENEDOR SCROLL */
+.story-track {
+    position: relative;
+    height: 350vh;
+}
 
-            background-image: url('luna.png');
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
+/* ESCENA FIJA */
+.scene {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100dvh;
+    width: 100%;
+    overflow: hidden;
+    background: #000;
+}
 
-            filter: blur(45px) brightness(0.35);
-            transform: scale(1.05);
+/* LUNA */
+.moon {
+    position: absolute;
+    inset: 0;
 
-            transition:
-                filter 2s ease,
-                transform 2.5s ease,
-                opacity 1s ease;
+    background-image: url('luna.png');
+    background-repeat: no-repeat;
+    background-position: center 44%;
+    background-size: auto 250vh;
 
-            opacity: 0;
-        }
+    filter: blur(45px) brightness(.45);
+    opacity: 0;
 
-        /* Imagen cargada */
-        .background-image.loaded {
-            opacity: 1;
-        }
+    transform: translateY(0) scale(1.05);
 
-        /* Imagen enfocada */
-        .cinematic-screen.active .background-image {
-            filter: blur(0) brightness(1);
-            transform: scale(1);
-        }
+    transition:
+        filter 2.5s ease,
+        opacity 2s ease,
+        transform .15s linear;
 
-        /* Capa oscura */
-        .overlay {
-            position: absolute;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.25);
-            transition: opacity 1.5s ease;
-            pointer-events: none;
-        }
+    will-change: transform;
+}
 
-        .cinematic-screen.active .overlay {
-            opacity: 0;
-        }
+.cinematic-screen.loaded .moon {
+    opacity: 1;
+}
 
-        /* Pantalla de bienvenida */
-        .welcome {
-            position: relative;
-            z-index: 2;
-            text-align: center;
-            color: white;
-            padding: 30px;
-            transition: opacity 1s ease, transform 1s ease;
-        }
+.cinematic-screen.active .moon {
+    filter: blur(0) brightness(.9);
+}
 
-        .welcome h1 {
-            font-size: clamp(1.5rem, 4vw, 3rem);
-            font-weight: 300;
-            letter-spacing: 5px;
-            text-transform: uppercase;
-            margin-bottom: 20px;
-        }
+/* OSCURECIMIENTO */
+.overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,.2);
+    pointer-events: none;
+    transition: opacity 2s ease;
+}
 
-        .welcome p {
-            font-size: 0.9rem;
-            letter-spacing: 2px;
-            opacity: 0.75;
-            margin-bottom: 35px;
-        }
+.cinematic-screen.active .overlay {
+    opacity: .15;
+}
 
-        .fullscreen-btn {
-            background: transparent;
-            border: 1px solid rgba(255,255,255,0.7);
-            color: white;
-            padding: 16px 35px;
-            font-size: 0.8rem;
-            letter-spacing: 3px;
-            text-transform: uppercase;
-            cursor: pointer;
-            transition: all 0.4s ease;
-        }
+/* PANTALLA DE INICIO */
+.welcome {
+    position: absolute;
+    z-index: 10;
+    inset: 0;
 
-        .fullscreen-btn:hover {
-            background: white;
-            color: black;
-            letter-spacing: 5px;
-        }
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
 
-        /* Ocultar bienvenida */
-        .cinematic-screen.active .welcome {
-            opacity: 0;
-            transform: translateY(20px);
-            pointer-events: none;
-        }
+    text-align: center;
+    padding: 25px;
 
-        /* Indicador de carga */
-        .loading {
-            position: absolute;
-            z-index: 3;
-            color: white;
-            font-size: 0.75rem;
-            letter-spacing: 4px;
-            text-transform: uppercase;
-        }
+    background: rgba(0,0,0,.15);
 
-        .loading.hidden {
-            display: none;
-        }
+    transition:
+        opacity 1.5s ease,
+        visibility 1.5s ease;
+}
 
-        /* Botón para salir */
-        .exit-btn {
-            position: absolute;
-            z-index: 4;
-            top: 30px;
-            right: 30px;
-            background: rgba(0,0,0,0.3);
-            border: 1px solid rgba(255,255,255,0.5);
-            color: white;
-            padding: 10px 18px;
-            cursor: pointer;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 1s ease;
-        }
+.welcome h1 {
+    font-size: clamp(1.8rem, 5vw, 3.5rem);
+    font-weight: 400;
+    letter-spacing: 5px;
+    margin-bottom: 18px;
+}
 
-        .cinematic-screen.active .exit-btn {
-            opacity: 1;
-            pointer-events: auto;
-        }
+.welcome p {
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    letter-spacing: 3px;
+    opacity: .65;
+    margin-bottom: 40px;
+}
 
-        @media (max-width: 600px) {
-            .welcome h1 {
-                letter-spacing: 3px;
-            }
+.enter-btn {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,.55);
+    color: white;
+    padding: 16px 30px;
+    letter-spacing: 3px;
+    font-size: 11px;
+    cursor: pointer;
+    transition: .4s;
+}
 
-            .welcome p {
-                line-height: 1.8;
-            }
+.enter-btn:hover {
+    background: white;
+    color: black;
+}
 
-            .exit-btn {
-                top: 15px;
-                right: 15px;
-            }
-        }
-    </style>
+.enter-btn:disabled {
+    opacity: .3;
+    cursor: wait;
+}
+
+.cinematic-screen.active .welcome {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+/* INDICACIÓN DE DESLIZAMIENTO */
+.scroll-hint {
+    position: absolute;
+    z-index: 5;
+    bottom: 45px;
+    left: 0;
+    width: 100%;
+
+    text-align: center;
+    font-family: Arial, sans-serif;
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: rgba(255,255,255,.8);
+
+    opacity: 0;
+    transition: opacity 1.5s ease;
+    pointer-events: none;
+}
+
+.cinematic-screen.active .scroll-hint {
+    opacity: 1;
+}
+
+.scroll-hint .arrow {
+    display: block;
+    font-size: 20px;
+    margin-top: 15px;
+    animation: float 1.8s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(9px); }
+}
+
+/* MENSAJES */
+.messages {
+    position: absolute;
+    z-index: 4;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 30px;
+    pointer-events: none;
+}
+
+.message {
+    position: absolute;
+    width: min(90%, 650px);
+    text-align: center;
+
+    opacity: 0;
+    transform: translateY(35px);
+
+    transition:
+        opacity 1.3s ease,
+        transform 1.3s ease;
+}
+
+.message.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.message .eyebrow {
+    font-family: Arial, sans-serif;
+    font-size: 10px;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,.55);
+    margin-bottom: 28px;
+}
+
+.message h2 {
+    font-size: clamp(2rem, 5vw, 4rem);
+    font-weight: 400;
+    line-height: 1.35;
+    margin-bottom: 25px;
+}
+
+.message p {
+    font-size: clamp(1rem, 2.2vw, 1.25rem);
+    line-height: 2;
+    color: rgba(255,255,255,.8);
+    font-style: italic;
+}
+
+/* MENSAJE FINAL */
+.message.final h2 {
+    font-size: clamp(2.5rem, 7vw, 5rem);
+}
+
+.message.final p {
+    font-style: normal;
+}
+
+/* SALIR */
+.exit-btn {
+    position: absolute;
+    z-index: 20;
+    top: 25px;
+    right: 25px;
+
+    background: transparent;
+    border: 1px solid rgba(255,255,255,.35);
+    color: white;
+    padding: 10px 18px;
+    font-size: 10px;
+    letter-spacing: 2px;
+    cursor: pointer;
+
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1s ease;
+}
+
+.cinematic-screen.active .exit-btn {
+    opacity: .7;
+    pointer-events: auto;
+}
+
+/* PANTALLA DE CARGA */
+.loading {
+    position: absolute;
+    z-index: 15;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: Arial, sans-serif;
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: white;
+}
+
+.loading.hidden {
+    display: none;
+}
+
+/* SCROLL PERSONALIZADO */
+.cinematic-screen.active {
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+}
+
+.cinematic-screen.active::-webkit-scrollbar {
+    display: none;
+}
+
+@media(max-width: 600px) {
+    .moon {
+        background-size: auto 220vh;
+    }
+
+    .message {
+        width: 88%;
+    }
+
+    .message h2 {
+        font-size: 2rem;
+    }
+
+    .message p {
+        font-size: 1rem;
+    }
+
+    .scroll-hint {
+        bottom: 35px;
+    }
+}
+</style>
 </head>
 
 <body>
 
-    <main class="cinematic-screen" id="cinematicScreen">
+<main class="cinematic-screen" id="screen">
 
-        <div class="background-image" id="backgroundImage"></div>
+    <div class="story-track" id="storyTrack">
 
-        <div class="overlay"></div>
+        <section class="scene">
 
-        <div class="loading" id="loading">
-            Cargando experiencia...
-        </div>
+            <div class="moon" id="moon"></div>
+            <div class="overlay"></div>
 
-        <section class="welcome">
-            <h1>Una experiencia</h1>
-            <p>Prepárate para descubrir algo diferente</p>
+            <!-- INICIO -->
+            <div class="welcome">
 
-            <button class="fullscreen-btn" id="fullscreenBtn" disabled>
-                Entrar en pantalla completa
+                <h1>Para ti...</h1>
+
+                <p>HAY ALGO QUE QUIERO CONTARTE</p>
+
+                <button class="enter-btn" id="enterBtn" disabled>
+                    CARGANDO...
+                </button>
+
+            </div>
+
+            <!-- INDICACIÓN -->
+            <div class="scroll-hint" id="scrollHint">
+                DESLIZA PARA CONTINUAR
+                <span class="arrow">↓</span>
+            </div>
+
+            <!-- MENSAJES -->
+            <div class="messages">
+
+                <article class="message" data-start="0.12" data-end="0.38">
+                    <div class="eyebrow">01 — Una noche como esta</div>
+
+                    <h2>
+                        Hay cosas que simplemente
+                        no se pueden explicar...
+                    </h2>
+
+                    <p>
+                        A veces, las palabras no son suficientes
+                        para expresar todo lo que alguien significa.
+                    </p>
+                </article>
+
+                <article class="message" data-start="0.42" data-end="0.68">
+                    <div class="eyebrow">02 — Quiero que sepas</div>
+
+                    <h2>
+                        Que incluso en la distancia,
+                        hay personas que iluminan nuestros días.
+                    </h2>
+
+                    <p>
+                        Y tú eres una de esas personas
+                        que hacen que el mundo se sienta un poquito mejor.
+                    </p>
+                </article>
+
+                <article class="message" data-start="0.72" data-end="0.96">
+                    <div class="eyebrow">03 — Y por eso...</div>
+
+                    <h2>
+                        Hoy quiero recordarte
+                        lo especial que eres.
+                    </h2>
+
+                    <p>
+                        Que nunca te falten motivos para sonreír,
+                        sueños por cumplir y personas que te quieran.
+                    </p>
+                </article>
+
+                <article class="message final" data-start="0.97" data-end="1.1">
+                    <div class="eyebrow">Siempre con cariño</div>
+
+                    <h2>
+                        Feliz cumpleaños ♡
+                    </h2>
+
+                    <p>
+                        Que la vida te regale tantas cosas bonitas
+                        como las que tú mereces.
+                    </p>
+                </article>
+
+            </div>
+
+            <button class="exit-btn" id="exitBtn">
+                SALIR ✕
             </button>
+
         </section>
 
-        <button class="exit-btn" id="exitBtn">
-            Salir
-        </button>
+    </div>
 
-    </main>
+    <div class="loading" id="loading">
+        CARGANDO EXPERIENCIA...
+    </div>
 
-    <script>
-        const screen = document.getElementById('cinematicScreen');
-        const background = document.getElementById('backgroundImage');
-        const loading = document.getElementById('loading');
-        const fullscreenBtn = document.getElementById('fullscreenBtn');
-        const exitBtn = document.getElementById('exitBtn');
+</main>
 
-        // Precargar imagen
-        const image = new Image();
+<script>
+const screen = document.getElementById('screen');
+const track = document.getElementById('storyTrack');
+const moon = document.getElementById('moon');
+const loading = document.getElementById('loading');
+const enterBtn = document.getElementById('enterBtn');
+const exitBtn = document.getElementById('exitBtn');
+const hint = document.getElementById('scrollHint');
 
-        image.src = 'luna.png';
+const messages = document.querySelectorAll('.message');
 
-        image.onload = () => {
-            background.classList.add('loaded');
-            loading.classList.add('hidden');
-            fullscreenBtn.disabled = false;
-        };
+// Precargar imagen
+const img = new Image();
+img.src = 'luna.png';
 
-        image.onerror = () => {
-            loading.textContent = 'No se pudo cargar la imagen';
-        };
+img.onload = () => {
+    screen.classList.add('loaded');
+    loading.classList.add('hidden');
 
-        // Activar experiencia
-        fullscreenBtn.addEventListener('click', async () => {
+    enterBtn.disabled = false;
+    enterBtn.textContent = 'DESCUBRIR';
+};
 
-            try {
-                if (!document.fullscreenElement) {
-                    await screen.requestFullscreen();
-                }
+img.onerror = () => {
+    loading.textContent = 'NO SE PUDO CARGAR LA IMAGEN';
+};
 
-                screen.classList.add('active');
+// Entrar a pantalla completa
+enterBtn.addEventListener('click', async () => {
 
-            } catch (error) {
-                console.error('No se pudo activar pantalla completa:', error);
-            }
+    try {
+        await screen.requestFullscreen();
 
+        screen.scrollTop = 0;
+        screen.classList.add('active');
+
+    } catch (error) {
+        console.error('Fullscreen no disponible:', error);
+    }
+
+});
+
+// Actualizar animaciones según scroll
+let ticking = false;
+
+function updateStory() {
+
+    const maxScroll = screen.scrollHeight - screen.clientHeight;
+
+    const progress = maxScroll > 0
+        ? Math.min(screen.scrollTop / maxScroll, 1)
+        : 0;
+
+    // La luna sube progresivamente
+    const moonMovement = progress * 42;
+
+    moon.style.transform = `
+        translate3d(0, -${moonMovement}vh, 0)
+        scale(${1 - progress * 0.12})
+    `;
+
+    // Mostrar mensajes según el progreso
+    messages.forEach(message => {
+
+        const start = parseFloat(message.dataset.start);
+        const end = parseFloat(message.dataset.end);
+
+        const visible = progress >= start && progress < end;
+
+        message.classList.toggle('visible', visible);
+
+    });
+
+    // Ocultar indicación cuando empieza el recorrido
+    hint.style.opacity = progress < 0.04 ? '1' : '0';
+
+    ticking = false;
+}
+
+screen.addEventListener('scroll', () => {
+
+    if (!ticking) {
+        window.requestAnimationFrame(updateStory);
+        ticking = true;
+    }
+
+}, { passive: true });
+
+// Salir
+exitBtn.addEventListener('click', async () => {
+
+    if (document.fullscreenElement) {
+        await document.exitFullscreen();
+    }
+
+});
+
+// Si el usuario sale con ESC
+document.addEventListener('fullscreenchange', () => {
+
+    if (!document.fullscreenElement) {
+
+        screen.classList.remove('active');
+        screen.scrollTop = 0;
+
+        messages.forEach(message => {
+            message.classList.remove('visible');
         });
 
-        // Salir de la experiencia
-        exitBtn.addEventListener('click', async () => {
-            if (document.fullscreenElement) {
-                await document.exitFullscreen();
-            }
+        moon.style.transform = 'translateY(0) scale(1)';
+        hint.style.opacity = '';
 
-            screen.classList.remove('active');
-        });
+    }
 
-        // Sincronizar si el usuario sale con ESC
-        document.addEventListener('fullscreenchange', () => {
-            if (!document.fullscreenElement) {
-                screen.classList.remove('active');
-            }
-        });
+});
 
-    </script>
+</script>
 
 </body>
 </html>
