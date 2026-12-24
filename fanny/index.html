@@ -1,0 +1,267 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Experiencia inmersiva</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #000;
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+        }
+
+        .cinematic-screen {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            height: 100dvh;
+            background: #000;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Imagen de fondo */
+        .background-image {
+            position: absolute;
+            inset: -5%;
+            width: 110%;
+            height: 110%;
+
+            background-image: url('luna.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+
+            filter: blur(45px) brightness(0.35);
+            transform: scale(1.05);
+
+            transition:
+                filter 2s ease,
+                transform 2.5s ease,
+                opacity 1s ease;
+
+            opacity: 0;
+        }
+
+        /* Imagen cargada */
+        .background-image.loaded {
+            opacity: 1;
+        }
+
+        /* Imagen enfocada */
+        .cinematic-screen.active .background-image {
+            filter: blur(0) brightness(1);
+            transform: scale(1);
+        }
+
+        /* Capa oscura */
+        .overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.25);
+            transition: opacity 1.5s ease;
+            pointer-events: none;
+        }
+
+        .cinematic-screen.active .overlay {
+            opacity: 0;
+        }
+
+        /* Pantalla de bienvenida */
+        .welcome {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            color: white;
+            padding: 30px;
+            transition: opacity 1s ease, transform 1s ease;
+        }
+
+        .welcome h1 {
+            font-size: clamp(1.5rem, 4vw, 3rem);
+            font-weight: 300;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .welcome p {
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            opacity: 0.75;
+            margin-bottom: 35px;
+        }
+
+        .fullscreen-btn {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.7);
+            color: white;
+            padding: 16px 35px;
+            font-size: 0.8rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.4s ease;
+        }
+
+        .fullscreen-btn:hover {
+            background: white;
+            color: black;
+            letter-spacing: 5px;
+        }
+
+        /* Ocultar bienvenida */
+        .cinematic-screen.active .welcome {
+            opacity: 0;
+            transform: translateY(20px);
+            pointer-events: none;
+        }
+
+        /* Indicador de carga */
+        .loading {
+            position: absolute;
+            z-index: 3;
+            color: white;
+            font-size: 0.75rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+
+        .loading.hidden {
+            display: none;
+        }
+
+        /* Botón para salir */
+        .exit-btn {
+            position: absolute;
+            z-index: 4;
+            top: 30px;
+            right: 30px;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.5);
+            color: white;
+            padding: 10px 18px;
+            cursor: pointer;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1s ease;
+        }
+
+        .cinematic-screen.active .exit-btn {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        @media (max-width: 600px) {
+            .welcome h1 {
+                letter-spacing: 3px;
+            }
+
+            .welcome p {
+                line-height: 1.8;
+            }
+
+            .exit-btn {
+                top: 15px;
+                right: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="cinematic-screen" id="cinematicScreen">
+
+        <div class="background-image" id="backgroundImage"></div>
+
+        <div class="overlay"></div>
+
+        <div class="loading" id="loading">
+            Cargando experiencia...
+        </div>
+
+        <section class="welcome">
+            <h1>Una experiencia</h1>
+            <p>Prepárate para descubrir algo diferente</p>
+
+            <button class="fullscreen-btn" id="fullscreenBtn" disabled>
+                Entrar en pantalla completa
+            </button>
+        </section>
+
+        <button class="exit-btn" id="exitBtn">
+            Salir
+        </button>
+
+    </main>
+
+    <script>
+        const screen = document.getElementById('cinematicScreen');
+        const background = document.getElementById('backgroundImage');
+        const loading = document.getElementById('loading');
+        const fullscreenBtn = document.getElementById('fullscreenBtn');
+        const exitBtn = document.getElementById('exitBtn');
+
+        // Precargar imagen
+        const image = new Image();
+
+        image.src = 'luna.png';
+
+        image.onload = () => {
+            background.classList.add('loaded');
+            loading.classList.add('hidden');
+            fullscreenBtn.disabled = false;
+        };
+
+        image.onerror = () => {
+            loading.textContent = 'No se pudo cargar la imagen';
+        };
+
+        // Activar experiencia
+        fullscreenBtn.addEventListener('click', async () => {
+
+            try {
+                if (!document.fullscreenElement) {
+                    await screen.requestFullscreen();
+                }
+
+                screen.classList.add('active');
+
+            } catch (error) {
+                console.error('No se pudo activar pantalla completa:', error);
+            }
+
+        });
+
+        // Salir de la experiencia
+        exitBtn.addEventListener('click', async () => {
+            if (document.fullscreenElement) {
+                await document.exitFullscreen();
+            }
+
+            screen.classList.remove('active');
+        });
+
+        // Sincronizar si el usuario sale con ESC
+        document.addEventListener('fullscreenchange', () => {
+            if (!document.fullscreenElement) {
+                screen.classList.remove('active');
+            }
+        });
+
+    </script>
+
+</body>
+</html>
