@@ -1,556 +1,770 @@
-
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Una noche especial</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Una noche especial</title>
 
-<style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-html, body {
-    width: 100%;
-    height: 100%;
-    background: #000;
-    overflow: hidden;
-    font-family: 'Georgia', serif;
-    color: white;
-}
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            background: #000;
+            overflow: hidden;
+            font-family: 'Georgia', serif;
+            color: white;
+        }
 
-/* PANTALLA PRINCIPAL */
-.cinematic-screen {
-    position: fixed;
-    inset: 0;
-    height: 100vh;
-    height: 100dvh;
-    background: #000;
-    overflow: hidden;
-}
+        /* PANTALLA PRINCIPAL */
+        .cinematic-screen {
+            position: fixed;
+            inset: 0;
+            height: 100vh;
+            height: 100dvh;
+            background: #000;
+            overflow: hidden;
+        }
 
-/* CONTENEDOR SCROLL */
-.story-track {
-    position: relative;
-    height: 350vh;
-}
+        /* CONTENEDOR SCROLL */
+        .story-track {
+            position: relative;
+            height: 100%;
+        }
 
-/* ESCENA FIJA */
-.scene {
-    position: sticky;
-    top: 0;
-    height: 100vh;
-    height: 100dvh;
-    width: 100%;
-    overflow: hidden;
-    background: #000;
-}
+        /* ESCENA FIJA */
+        .scene {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            height: 100dvh;
+            width: 100%;
+            overflow: hidden;
+            background: #000;
+        }
 
-/* LUNA */
-.moon {
-    position: absolute;
-    inset: 0;
+        /* LUNA */
+        .moon {
+            position: absolute;
+            inset: 0;
 
-    background-image: url('luna.png');
-    background-repeat: no-repeat;
-    background-position: center 44%;
-    background-size: auto 250vh;
+            background-image: url('luna.png');
+            background-repeat: no-repeat;
+            background-position: center 44%;
+            background-size: auto 250vh;
 
-    filter: blur(45px) brightness(.45);
-    opacity: 0;
+            filter: blur(45px) brightness(.45);
+            opacity: 0;
 
-    transform: translateY(0) scale(1.05);
+            transform: translate3d(0, 0, 0) scale(1.05);
 
-    transition:
-        filter 2.5s ease,
-        opacity 2s ease,
-        transform .15s linear;
+            transition:
+                filter 2.5s ease,
+                opacity 2s ease,
+                transform .15s linear;
 
-    will-change: transform;
-}
+            will-change: transform, opacity;
+        }
 
-.cinematic-screen.loaded .moon {
-    opacity: 1;
-}
+        .cinematic-screen.loaded .moon {
+            opacity: 1;
+        }
 
-.cinematic-screen.active .moon {
-    filter: blur(0) brightness(.9);
-}
+        .cinematic-screen.active .moon {
+            filter: blur(0) brightness(.9);
+        }
 
-/* OSCURECIMIENTO */
-.overlay {
-    position: absolute;
-    inset: 0;
-    background: rgba(0,0,0,.2);
-    pointer-events: none;
-    transition: opacity 2s ease;
-}
+        /* OSCURECIMIENTO */
+        .overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, .2);
+            pointer-events: none;
+            transition: opacity 2s ease;
+        }
 
-.cinematic-screen.active .overlay {
-    opacity: .15;
-}
+        .cinematic-screen.active .overlay {
+            opacity: .15;
+        }
 
-/* PANTALLA DE INICIO */
-.welcome {
-    position: absolute;
-    z-index: 10;
-    inset: 0;
+        /* PANTALLA DE INICIO */
+        .welcome {
+            position: absolute;
+            z-index: 10;
+            inset: 0;
 
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
 
-    text-align: center;
-    padding: 25px;
+            text-align: center;
+            padding: 25px;
 
-    background: rgba(0,0,0,.15);
+            background: rgba(0, 0, 0, .15);
 
-    transition:
-        opacity 1.5s ease,
-        visibility 1.5s ease;
-}
+            transition:
+                opacity 1.5s ease,
+                visibility 1.5s ease;
+        }
 
-.welcome h1 {
-    font-size: clamp(1.8rem, 5vw, 3.5rem);
-    font-weight: 400;
-    letter-spacing: 5px;
-    margin-bottom: 18px;
-}
+        .welcome h1 {
+            font-size: clamp(1.8rem, 5vw, 3.5rem);
+            font-weight: 400;
+            letter-spacing: 5px;
+            margin-bottom: 18px;
+        }
 
-.welcome p {
-    font-family: Arial, sans-serif;
-    font-size: 12px;
-    letter-spacing: 3px;
-    opacity: .65;
-    margin-bottom: 40px;
-}
+        .welcome p {
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+            letter-spacing: 3px;
+            opacity: .65;
+            margin-bottom: 40px;
+        }
 
-.enter-btn {
-    background: transparent;
-    border: 1px solid rgba(255,255,255,.55);
-    color: white;
-    padding: 16px 30px;
-    letter-spacing: 3px;
-    font-size: 11px;
-    cursor: pointer;
-    transition: .4s;
-}
+        .enter-btn {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, .55);
+            color: white;
+            padding: 16px 30px;
+            letter-spacing: 3px;
+            font-size: 11px;
+            cursor: pointer;
+            transition: .4s;
+        }
 
-.enter-btn:hover {
-    background: white;
-    color: black;
-}
+        .enter-btn:hover {
+            background: white;
+            color: black;
+        }
 
-.enter-btn:disabled {
-    opacity: .3;
-    cursor: wait;
-}
+        .enter-btn:disabled {
+            opacity: .3;
+            cursor: wait;
+        }
 
-.cinematic-screen.active .welcome {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-}
+        .cinematic-screen.active .welcome {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
 
-/* INDICACIÓN DE DESLIZAMIENTO */
-.scroll-hint {
-    position: absolute;
-    z-index: 5;
-    bottom: 45px;
-    left: 0;
-    width: 100%;
+        /* INDICACIÓN DE DESLIZAMIENTO */
+        .scroll-hint {
+            position: absolute;
+            z-index: 5;
+            bottom: 45px;
+            left: 0;
+            width: 100%;
 
-    text-align: center;
-    font-family: Arial, sans-serif;
-    font-size: 10px;
-    letter-spacing: 4px;
-    color: rgba(255,255,255,.8);
+            text-align: center;
+            font-family: Arial, sans-serif;
+            font-size: 10px;
+            letter-spacing: 4px;
+            color: rgba(255, 255, 255, .8);
 
-    opacity: 0;
-    transition: opacity 1.5s ease;
-    pointer-events: none;
-}
+            opacity: 0;
+            transition: opacity 1.5s ease;
+            pointer-events: none;
+        }
 
-.cinematic-screen.active .scroll-hint {
-    opacity: 1;
-}
+        .cinematic-screen.active .scroll-hint {
+            opacity: 1;
+        }
 
-.scroll-hint .arrow {
-    display: block;
-    font-size: 20px;
-    margin-top: 15px;
-    animation: float 1.8s ease-in-out infinite;
-}
+        .scroll-hint .arrow {
+            display: block;
+            font-size: 20px;
+            margin-top: 15px;
+            animation: float 1.8s ease-in-out infinite;
+        }
 
-@keyframes float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(9px); }
-}
+        @keyframes float {
 
-/* MENSAJES */
-.messages {
-    position: absolute;
-    z-index: 4;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 30px;
-    pointer-events: none;
-}
+            0%,
+            100% {
+                transform: translateY(0);
+            }
 
-.message {
-    position: absolute;
-    width: min(90%, 650px);
-    text-align: center;
+            50% {
+                transform: translateY(9px);
+            }
+        }
 
-    opacity: 0;
-    transform: translateY(35px);
+        /* MENSAJES */
+        .messages {
+            position: absolute;
+            z-index: 4;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            pointer-events: none;
+        }
 
-    transition:
-        opacity 1.3s ease,
-        transform 1.3s ease;
-}
+        .message {
+            position: absolute;
+            width: min(90%, 650px);
+            text-align: center;
 
-.message.visible {
-    opacity: 1;
-    transform: translateY(0);
-}
+            opacity: 0;
+            transform: translateY(35px);
 
-.message .eyebrow {
-    font-family: Arial, sans-serif;
-    font-size: 10px;
-    letter-spacing: 5px;
-    text-transform: uppercase;
-    color: rgba(255,255,255,.55);
-    margin-bottom: 28px;
-}
+            transition:
+                opacity 1.3s ease,
+                transform 1.3s ease;
+        }
 
-.message h2 {
-    font-size: clamp(2rem, 5vw, 4rem);
-    font-weight: 400;
-    line-height: 1.35;
-    margin-bottom: 25px;
-}
+        .message.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
 
-.message p {
-    font-size: clamp(1rem, 2.2vw, 1.25rem);
-    line-height: 2;
-    color: rgba(255,255,255,.8);
-    font-style: italic;
-}
+        .message .eyebrow {
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, .55);
+            margin-bottom: 28px;
+        }
 
-/* MENSAJE FINAL */
-.message.final h2 {
-    font-size: clamp(2.5rem, 7vw, 5rem);
-}
+        .message h2 {
+            font-size: clamp(1.8rem, 4.5vw, 3.5rem);
+            font-weight: 400;
+            line-height: 1.35;
+            margin-bottom: 25px;
+        }
 
-.message.final p {
-    font-style: normal;
-}
+        .message p {
+            font-size: clamp(1rem, 2.2vw, 1.25rem);
+            line-height: 2;
+            color: rgba(255, 255, 255, .8);
+            font-style: italic;
+        }
 
-/* SALIR */
-.exit-btn {
-    position: absolute;
-    z-index: 20;
-    top: 25px;
-    right: 25px;
+        /* MENSAJE FINAL */
+        .message.final h2 {
+            font-size: clamp(2.5rem, 7vw, 5rem);
+        }
 
-    background: transparent;
-    border: 1px solid rgba(255,255,255,.35);
-    color: white;
-    padding: 10px 18px;
-    font-size: 10px;
-    letter-spacing: 2px;
-    cursor: pointer;
+        .message.final p {
+            font-style: normal;
+        }
 
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 1s ease;
-}
+        /* SALIR */
+        .exit-btn {
+            position: absolute;
+            z-index: 20;
+            top: 25px;
+            right: 25px;
 
-.cinematic-screen.active .exit-btn {
-    opacity: .7;
-    pointer-events: auto;
-}
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, .35);
+            color: white;
+            padding: 10px 18px;
+            font-size: 10px;
+            letter-spacing: 2px;
+            cursor: pointer;
 
-/* PANTALLA DE CARGA */
-.loading {
-    position: absolute;
-    z-index: 15;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    font-family: Arial, sans-serif;
-    font-size: 10px;
-    letter-spacing: 4px;
-    color: white;
-}
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1s ease;
+        }
 
-.loading.hidden {
-    display: none;
-}
+        .cinematic-screen.active .exit-btn {
+            opacity: .7;
+            pointer-events: auto;
+        }
 
-/* SCROLL PERSONALIZADO */
-.cinematic-screen.active {
-    overflow-y: auto;
-    overflow-x: hidden;
-    scrollbar-width: none;
-}
+        /* PANTALLA DE CARGA */
+        .loading {
+            position: absolute;
+            z-index: 15;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: Arial, sans-serif;
+            font-size: 10px;
+            letter-spacing: 4px;
+            color: white;
+        }
 
-.cinematic-screen.active::-webkit-scrollbar {
-    display: none;
-}
+        .loading.hidden {
+            display: none;
+        }
 
-@media(max-width: 600px) {
-    .moon {
-        background-size: auto 220vh;
-    }
+        /* SCROLL PERSONALIZADO */
+        .cinematic-screen.active {
+            overflow-y: auto;
+            overflow-x: hidden;
+            scrollbar-width: none;
+        }
 
-    .message {
-        width: 88%;
-    }
+        .cinematic-screen.active::-webkit-scrollbar {
+            display: none;
+        }
 
-    .message h2 {
-        font-size: 2rem;
-    }
+        @media(max-width: 600px) {
+            .moon {
+                background-size: auto 220vh;
+            }
 
-    .message p {
-        font-size: 1rem;
-    }
+            .message {
+                width: 88%;
+            }
 
-    .scroll-hint {
-        bottom: 35px;
-    }
-}
-</style>
+            .message h2 {
+                font-size: 2rem;
+            }
+
+            .message p {
+                font-size: 1rem;
+            }
+
+            .scroll-hint {
+                bottom: 35px;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-<main class="cinematic-screen" id="screen">
+    <main class="cinematic-screen" id="screen">
 
-    <div class="story-track" id="storyTrack">
+        <div class="story-track" id="storyTrack">
 
-        <section class="scene">
+            <section class="scene">
 
-            <div class="moon" id="moon"></div>
-            <div class="overlay"></div>
+                <div class="moon" id="moon"></div>
+                <div class="overlay"></div>
 
-            <!-- INICIO -->
-            <div class="welcome">
+                <!-- INICIO -->
+                <div class="welcome">
 
-                <h1>Para ti...</h1>
+                    <h1>Para ti...</h1>
 
-                <p>HAY ALGO QUE QUIERO CONTARTE</p>
+                    <p>HAY ALGO QUE QUIERO CONTARTE</p>
 
-                <button class="enter-btn" id="enterBtn" disabled>
-                    CARGANDO...
+                    <button class="enter-btn" id="enterBtn" disabled>
+                        CARGANDO...
+                    </button>
+
+                </div>
+
+                <!-- INDICACIÓN -->
+                <div class="scroll-hint" id="scrollHint">
+                    DESLIZA PARA CONTINUAR
+                    <span class="arrow">↓</span>
+                </div>
+
+                <!-- MENSAJES -->
+                <div class="messages">
+
+                    <article class="message" data-start="0.12" data-end="0.38">
+                        <div class="eyebrow">8 abril - Veo la luna por primera vez</div>
+
+                        <h2>
+                            Hace tiempo que tuve la fortuna de saber de tu existencia, y aunque solo podía conocer en
+                            ese entonces la superficie de lo que eres, era claro lo especial que eres.
+                        </h2>
+
+                        <p>
+                            Supongo que también es bonito admirar algo sin la necesidad de convertirlo en nuestro
+                        </p>
+                    </article>
+
+                    <article class="message" data-start="0.42" data-end="0.68">
+                        <div class="eyebrow">3 mayo - Extiendo la mano a la luna</div>
+
+                        <h2>
+                            No soy alguien que le guste intentar conocer a nuevas personas, pero cada día me agradaba la
+                            persona que transmitias ser, asi que hice un intento que no fue respondido, pero si
+                            recompensado
+                        </h2>
+
+                        <p>
+                            Quizás hay cosas que no necesitan suceder para tener un lugar especial en nuestra memoria.
+                        </p>
+                    </article>
+
+                    <article class="message" data-start="0.72" data-end="0.96">
+                        <div class="eyebrow">4 julio - La luna brilla en mi dirección</div>
+
+                        <h2>
+                            Pasaron meses y no había vuelto a intentar hablarte, no encontraba oportunidad para hacerlo,
+                            hasta que te mudaste, y conversamos por primera vez, ahí supe lo divertida que eres, tu
+                            hermosos carisma, mas de tu brillo
+                        </h2>
+
+                        <p>
+                            Hay personas que llegan a nuestros pensamientos con la misma naturalidad con la que aparece
+                            la luna al anochecer.
+                        </p>
+                    </article>
+
+                    <article class="message" data-start="0.72" data-end="0.96">
+                        <div class="eyebrow">25 de Julio - La luna me acompaña en el horizonte</div>
+
+                        <h2>
+                            Entonces sucedio la oportunidad de conocerte en persona, donde supe con mis propios ojos que
+                            no solo irradias aquel brillo, si no una intensa calidez en tu sonrisa, tu risa, tus ojos,
+                            logre ver en tus expresiones tu propia felicidad, una que me lograste compartir </h2>
+
+                        <p>
+                            Hay noches en las que la luna parece iluminar más nuestro corazón que las calles. </p>
+                    </article>
+
+                    <article class="message" data-start="0.72" data-end="0.96">
+                        <div class="eyebrow">
+                            <span id="randomDate">Calculando...</span>
+                        </div>
+                        <h2>
+                            Y sinceramente, ya no se hace cuanto que me acostumbre a ti, pero se lo importante que te
+                            has convertido para mi vida, hoy, no es una noche especial para mi a decir verdad, pero es
+                            una buena excusa para agradecer por tener la fortuna de tenerte en mis noches, acompañándome
+                            cuando mas te necesite, de ser mi luz en tiempos de tranquilidad y oscuridad, Gracias, por
+                            el simple acto de ser tu misma, de ser aquella luna en el horizonte.
+                        </h2>
+                        <p>
+                            Te pienso con la misma discreción que llega la noche, guardando un secreto que seria hermoso
+                            poder ser descubierto </p>
+
+                    </article>
+
+                    <article class="message final" data-start="0.97" data-end="1.1">
+                        <div class="eyebrow">Feliz Navidad</div>
+
+                        <h2>
+                            Te Quiero ♡
+                        </h2>
+
+                        <p>
+                            Espero que esta navidad sea tan especial para ti como lo eres para mí. Y al despertar no
+                            solo hoy, no espero ver un regalo, espero poder tener la fortuna de que sigas a mi lado.
+                        </p>
+                    </article>
+
+                </div>
+
+                <button class="exit-btn" id="exitBtn">
+                    SALIR ✕
                 </button>
 
-            </div>
+            </section>
 
-            <!-- INDICACIÓN -->
-            <div class="scroll-hint" id="scrollHint">
-                DESLIZA PARA CONTINUAR
-                <span class="arrow">↓</span>
-            </div>
+        </div>
 
-            <!-- MENSAJES -->
-            <div class="messages">
+        <div class="loading" id="loading">
+            CARGANDO EXPERIENCIA...
+        </div>
 
-                <article class="message" data-start="0.12" data-end="0.38">
-                    <div class="eyebrow">01 — Una noche como esta</div>
+    </main>
 
-                    <h2>
-                        Hay cosas que simplemente
-                        no se pueden explicar...
-                    </h2>
+    <script>
 
-                    <p>
-                        A veces, las palabras no son suficientes
-                        para expresar todo lo que alguien significa.
-                    </p>
-                </article>
+        const screen = document.getElementById('screen');
+        const track = document.getElementById('storyTrack');
+        const moon = document.getElementById('moon');
+        const loading = document.getElementById('loading');
+        const enterBtn = document.getElementById('enterBtn');
+        const exitBtn = document.getElementById('exitBtn');
+        const hint = document.getElementById('scrollHint');
 
-                <article class="message" data-start="0.42" data-end="0.68">
-                    <div class="eyebrow">02 — Quiero que sepas</div>
+        const messages = [...document.querySelectorAll('.message')];
+        const randomDate = document.getElementById('randomDate');
 
-                    <h2>
-                        Que incluso en la distancia,
-                        hay personas que iluminan nuestros días.
-                    </h2>
+        let ticking = false;
+        let dateTimer = null;
 
-                    <p>
-                        Y tú eres una de esas personas
-                        que hacen que el mundo se sienta un poquito mejor.
-                    </p>
-                </article>
+        // ========================================
+        // PRECARGAR IMAGEN
+        // ========================================
 
-                <article class="message" data-start="0.72" data-end="0.96">
-                    <div class="eyebrow">03 — Y por eso...</div>
+        const img = new Image();
+        img.src = 'luna.png';
 
-                    <h2>
-                        Hoy quiero recordarte
-                        lo especial que eres.
-                    </h2>
+        img.onload = () => {
+            screen.classList.add('loaded');
+            loading.classList.add('hidden');
 
-                    <p>
-                        Que nunca te falten motivos para sonreír,
-                        sueños por cumplir y personas que te quieran.
-                    </p>
-                </article>
+            enterBtn.disabled = false;
+            enterBtn.textContent = 'DESCUBRIR';
+        };
 
-                <article class="message final" data-start="0.97" data-end="1.1">
-                    <div class="eyebrow">Siempre con cariño</div>
+        img.onerror = () => {
+            loading.textContent = 'NO SE PUDO CARGAR LA IMAGEN';
+        };
 
-                    <h2>
-                        Feliz cumpleaños ♡
-                    </h2>
 
-                    <p>
-                        Que la vida te regale tantas cosas bonitas
-                        como las que tú mereces.
-                    </p>
-                </article>
+        // ========================================
+        // CALCULAR ALTURA DEL RECORRIDO
+        // ========================================
 
-            </div>
+        function setStoryHeight() {
 
-            <button class="exit-btn" id="exitBtn">
-                SALIR ✕
-            </button>
+            const totalMessages = messages.length;
 
-        </section>
+            // Cada mensaje tendrá una pantalla completa de recorrido.
+            // La pantalla inicial no consume recorrido adicional.
+            const totalHeight = screen.clientHeight * (totalMessages + 1);
 
-    </div>
+            track.style.height = `${totalHeight}px`;
+        }
 
-    <div class="loading" id="loading">
-        CARGANDO EXPERIENCIA...
-    </div>
 
-</main>
+        // ========================================
+        // ENTRAR A PANTALLA COMPLETA
+        // ========================================
 
-<script>
-const screen = document.getElementById('screen');
-const track = document.getElementById('storyTrack');
-const moon = document.getElementById('moon');
-const loading = document.getElementById('loading');
-const enterBtn = document.getElementById('enterBtn');
-const exitBtn = document.getElementById('exitBtn');
-const hint = document.getElementById('scrollHint');
+        enterBtn.addEventListener('click', async () => {
 
-const messages = document.querySelectorAll('.message');
+            try {
 
-// Precargar imagen
-const img = new Image();
-img.src = 'luna.png';
+                await screen.requestFullscreen();
 
-img.onload = () => {
-    screen.classList.add('loaded');
-    loading.classList.add('hidden');
+                setStoryHeight();
 
-    enterBtn.disabled = false;
-    enterBtn.textContent = 'DESCUBRIR';
-};
+                screen.scrollTop = 0;
+                screen.classList.add('active');
 
-img.onerror = () => {
-    loading.textContent = 'NO SE PUDO CARGAR LA IMAGEN';
-};
+                updateStory();
 
-// Entrar a pantalla completa
-enterBtn.addEventListener('click', async () => {
+            } catch (error) {
 
-    try {
-        await screen.requestFullscreen();
+                console.error('Fullscreen no disponible:', error);
 
-        screen.scrollTop = 0;
-        screen.classList.add('active');
+            }
 
-    } catch (error) {
-        console.error('Fullscreen no disponible:', error);
-    }
-
-});
-
-// Actualizar animaciones según scroll
-let ticking = false;
-
-function updateStory() {
-
-    const maxScroll = screen.scrollHeight - screen.clientHeight;
-
-    const progress = maxScroll > 0
-        ? Math.min(screen.scrollTop / maxScroll, 1)
-        : 0;
-
-    // La luna sube progresivamente
-    const moonMovement = progress * 42;
-
-    moon.style.transform = `
-        translate3d(0, -${moonMovement}vh, 0)
-        scale(${1 - progress * 0.12})
-    `;
-
-    // Mostrar mensajes según el progreso
-    messages.forEach(message => {
-
-        const start = parseFloat(message.dataset.start);
-        const end = parseFloat(message.dataset.end);
-
-        const visible = progress >= start && progress < end;
-
-        message.classList.toggle('visible', visible);
-
-    });
-
-    // Ocultar indicación cuando empieza el recorrido
-    hint.style.opacity = progress < 0.04 ? '1' : '0';
-
-    ticking = false;
-}
-
-screen.addEventListener('scroll', () => {
-
-    if (!ticking) {
-        window.requestAnimationFrame(updateStory);
-        ticking = true;
-    }
-
-}, { passive: true });
-
-// Salir
-exitBtn.addEventListener('click', async () => {
-
-    if (document.fullscreenElement) {
-        await document.exitFullscreen();
-    }
-
-});
-
-// Si el usuario sale con ESC
-document.addEventListener('fullscreenchange', () => {
-
-    if (!document.fullscreenElement) {
-
-        screen.classList.remove('active');
-        screen.scrollTop = 0;
-
-        messages.forEach(message => {
-            message.classList.remove('visible');
         });
 
-        moon.style.transform = 'translateY(0) scale(1)';
-        hint.style.opacity = '';
 
-    }
+        // ========================================
+        // GENERADOR DE FECHAS ALEATORIAS
+        // ========================================
 
-});
+        function generateRandomDate() {
 
-</script>
+            // Rango de fechas posibles.
+            const start = new Date(2020, 0, 1).getTime();
+            const end = Date.now();
+
+            // Seleccionar una fecha aleatoria.
+            const timestamp = start + Math.random() * (end - start);
+
+            const date = new Date(timestamp);
+
+            const formattedDate = new Intl.DateTimeFormat('es-MX', {
+                day: '2-digit',
+                month: 'long',
+                year: 'numeric'
+            }).format(date);
+
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            const seconds = String(date.getSeconds()).padStart(2, '0');
+
+            return `${formattedDate} · ${hours}:${minutes}:${seconds}`;
+        }
+
+
+        // ========================================
+        // ACTIVAR / DESACTIVAR CONTADOR
+        // ========================================
+
+        function toggleDateCounter(active) {
+
+            if (active && !dateTimer) {
+
+                // Actualizar rápidamente como un contador.
+                dateTimer = setInterval(() => {
+
+                    randomDate.textContent = generateRandomDate();
+
+                }, 120);
+
+            } else if (!active && dateTimer) {
+
+                clearInterval(dateTimer);
+                dateTimer = null;
+
+            }
+
+        }
+
+
+        // ========================================
+        // ACTUALIZAR EXPERIENCIA
+        // ========================================
+
+        function updateStory() {
+
+            const maxScroll = screen.scrollHeight - screen.clientHeight;
+
+            const progress = maxScroll > 0
+                ? Math.min(Math.max(screen.scrollTop / maxScroll, 0), 1)
+                : 0;
+
+
+            // ------------------------------------
+            // MOVIMIENTO Y DESAPARICIÓN DE LA LUNA
+            // ------------------------------------
+
+            // La luna desaparece durante el primer 18% del recorrido.
+            const moonProgress = Math.min(progress / 0.18, 1);
+
+            const moonMovement = moonProgress * 130;
+            const moonScale = 1.05 + moonProgress * 0.2;
+            const moonOpacity = 1 - moonProgress;
+
+            moon.style.transform = `
+        translate3d(0, -${moonMovement}vh, 0)
+        scale(${moonScale})
+    `;
+
+            moon.style.opacity = moonOpacity;
+
+
+            // ------------------------------------
+            // DISTRIBUCIÓN AUTOMÁTICA DE MENSAJES
+            // ------------------------------------
+
+            const totalMessages = messages.length;
+
+            let activeDateMessage = false;
+
+            messages.forEach((message, index) => {
+
+                // Cada mensaje ocupa una fracción del recorrido.
+                const segmentProgress = progress * totalMessages - index;
+
+                // Aparece después del 12% de su segmento.
+                // Desaparece al llegar al 88%.
+                // El último mensaje permanece visible hasta el final.
+                const visible = segmentProgress >= 0.12 &&
+                    (index === totalMessages - 1 || segmentProgress <= 0.88);
+
+                message.classList.toggle('visible', visible);
+
+                // Identificar el mensaje que contiene la fecha.
+                if (randomDate && message.contains(randomDate)) {
+                    activeDateMessage = visible;
+                }
+
+            });
+
+
+            // ------------------------------------
+            // CONTADOR DE FECHA
+            // ------------------------------------
+
+            toggleDateCounter(activeDateMessage);
+
+
+            // ------------------------------------
+            // INDICACIÓN DE DESLIZAMIENTO
+            // ------------------------------------
+
+            hint.style.opacity = progress < 0.025 ? '1' : '0';
+
+            ticking = false;
+
+        }
+
+
+        // ========================================
+        // EVENTO SCROLL
+        // ========================================
+
+        screen.addEventListener('scroll', () => {
+
+            if (!ticking) {
+
+                window.requestAnimationFrame(updateStory);
+                ticking = true;
+
+            }
+
+        }, { passive: true });
+
+
+        // ========================================
+        // SALIR DE PANTALLA COMPLETA
+        // ========================================
+
+        exitBtn.addEventListener('click', async () => {
+
+            if (document.fullscreenElement) {
+                await document.exitFullscreen();
+            }
+
+        });
+
+
+        // ========================================
+        // SINCRONIZAR FULLSCREEN
+        // ========================================
+
+        document.addEventListener('fullscreenchange', () => {
+
+            if (document.fullscreenElement) {
+
+                setStoryHeight();
+
+                updateStory();
+
+            } else {
+
+                screen.classList.remove('active');
+
+                screen.scrollTop = 0;
+
+                messages.forEach(message => {
+                    message.classList.remove('visible');
+                });
+
+                // Reiniciar la luna.
+                moon.style.transform = 'translate3d(0, 0, 0) scale(1.05)';
+                moon.style.opacity = '';
+
+                // Detener el contador.
+                toggleDateCounter(false);
+
+                // Reiniciar indicación.
+                hint.style.opacity = '';
+
+            }
+
+        });
+
+
+        // ========================================
+        // AJUSTAR EN CASO DE CAMBIO DE RESOLUCIÓN
+        // ========================================
+
+        window.addEventListener('resize', () => {
+
+            if (screen.classList.contains('active')) {
+
+                setStoryHeight();
+                updateStory();
+
+            }
+
+        });
+
+    </script>
 
 </body>
+
 </html>
